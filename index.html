@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Caixinha Ota</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(0,0,0,0.3);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      width: 90%;
+      max-width: 500px;
+      z-index: 2;
+    }
+
+    h1 { margin-bottom: 20px; }
+
+    button {
+      background: #ffcc00;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover { background: #ffd633; }
+
+    .versiculo {
+      margin-top: 30px;
+      font-size: 26px;
+      font-weight: bold;
+      min-height: 70px;
+      opacity: 0;
+      transform: perspective(600px) rotateX(90deg) scale(0.5);
+      position: relative;
+    }
+
+    .versiculo::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: -60px;
+      right: -60px;
+      bottom: -60px;
+      background: radial-gradient(circle, rgba(255,255,255,0.6), transparent 70%);
+      opacity: 0;
+      z-index: -1;
+    }
+
+    .versiculo.animar::after {
+      animation: luzDivina 1s ease-out forwards;
+    }
+
+    @keyframes luzDivina {
+      0% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 1; transform: scale(1.3); }
+      100% { opacity: 0.7; transform: scale(1); }
+    }
+
+    .animar {
+      animation: girarFrente 1s ease-out forwards;
+    }
+
+    @keyframes girarFrente {
+      0% { transform: perspective(600px) rotateX(90deg) scale(0.5); opacity: 0; }
+      60% { transform: perspective(600px) rotateX(-10deg) scale(1.05); opacity: 1; }
+      100% { transform: perspective(600px) rotateX(0deg) scale(1); opacity: 1; }
+    }
+
+    canvas#particulas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particulas"></canvas>
+
+<div class="container">
+  <h1>Caixinha Ota</h1>
+  <button onclick="mostrarVersiculo()">START</button>
+  <div class="versiculo" id="versiculo"></div>
+</div>
+
+<script>
+
+  const versiculos = [
+    "João 3:16 - Porque Deus amou o mundo de tal maneira...",
+    "Salmos 23:1 - O Senhor é o meu pastor, nada me faltará",
+    "Filipenses 4:13 - Tudo posso naquele que me fortalece",
+    "Provérbios 3:5 - Confia no Senhor de todo o teu coração",
+    "Isaías 41:10 - Não temas, porque eu sou contigo",
+    "Romanos 8:28 - Todas as coisas cooperam para o bem",
+    "Mateus 5:14 - Vós sois a luz do mundo",
+    "Josué 1:9 - Sê forte e corajoso",
+    "Hebreus 11:1 - A fé é o firme fundamento",
+    "Salmos 46:1 - Deus é nosso refúgio e fortaleza"
+  ];
+
+  function embaralhar(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  let filaVersiculos = embaralhar([...versiculos]);
+  let indiceAtual = 0;
+
+  // Sons (tema espiritual suave)
+  const somClique = new Audio("https://cdn.pixabay.com/download/audio/2022/03/10/audio_7c4b1d2c9a.mp3"); // toque suave
+  const somGiro = new Audio("https://cdn.pixabay.com/download/audio/2022/02/23/audio_c8c8a73467.mp3"); // ambiente leve
+  const somEspiritual = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9b0e3f.mp3"); // piano ambiente
+  const somCeu = new Audio("https://cdn.pixabay.com/download/audio/2022/10/25/audio_946b7b0f4a.mp3"); // celestial suave
+
+  somClique.volume = 0.3;
+  somGiro.volume = 0.15;
+  somEspiritual.volume = 0.25;
+  somCeu.volume = 0.3;
+
+  // coral suave de fundo
+  const coral = new Audio("https://cdn.pixabay.com/download/audio/2022/11/01/audio_6c7e4f2c6e.mp3");
+  coral.loop = true;
+  coral.volume = 0.0; // começa silencioso
+
+  function fadeInCoral() {
+    let v = coral.volume;
+    const alvo = 0.1;
+    const step = 0.01;
+    const intervalo = setInterval(() => {
+      v += step;
+      if (v >= alvo) {
+        coral.volume = alvo;
+        clearInterval(intervalo);
+      } else {
+        coral.volume = v;
+      }
+    }, 120);
+  }
+
+  function mostrarVersiculo() {
+    // inicia coral suave
+    // inicia coral suave após o versículo aparecer
+    setTimeout(() => {
+      if (coral.paused) {
+        coral.play();
+        fadeInCoral();
+      }
+    }, 400); // tempo ajustado para entrada mais rápida e natural
+    somClique.currentTime = 0;
+    somClique.play();
+
+    somGiro.currentTime = 0;
+    somGiro.play();
+
+    const box = document.getElementById("versiculo");
+
+    if (indiceAtual >= filaVersiculos.length) {
+      box.innerText = "Todos os versículos já foram exibidos!";
+      return;
+    }
+
+    const versiculoAtual = filaVersiculos[indiceAtual++];
+
+    box.classList.remove("animar");
+    void box.offsetWidth;
+
+    box.innerText = versiculoAtual;
+    box.classList.add("animar");
+
+    setTimeout(() => {
+      somEspiritual.currentTime = 0;
+      somEspiritual.play();
+
+      somCeu.currentTime = 0;
+      somCeu.play();
+    }, 300);
+  }
+
+  // Partículas
+  const canvas = document.getElementById('particulas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function initParticles() {
+    particles = Array.from({length: 60}, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2 + 1,
+      vy: Math.random() * 0.5 + 0.2,
+      alpha: Math.random() * 0.5 + 0.3
+    }));
+  }
+
+  initParticles();
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    for (const p of particles) {
+      p.y -= p.vy;
+      if (p.y < -10) {
+        p.y = H + 10;
+        p.x = Math.random() * W;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+</script>
+
+</body>
+</html>
